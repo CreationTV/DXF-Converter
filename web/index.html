@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#4f46e5">
+  <title>切图工坊 · DXF Converter</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <!-- 自绘线性图标库：全部内联，离线可用 -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-import" viewBox="0 0 24 24"><path d="M4 7.6A2.6 2.6 0 0 1 6.6 5H10l2 2.2h5.4A2.6 2.6 0 0 1 20 9.8v7.6A2.6 2.6 0 0 1 17.4 20H6.6A2.6 2.6 0 0 1 4 17.4z"/><path d="M12 16v-5.4m0 0l-2.3 2.3M12 10.6l2.3 2.3"/></symbol>
+    <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 4v11m0 0l-4-4m4 4l4-4"/><path d="M5 19.2h14"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10.4 3.8l1.75 4.7 4.7 1.75-4.7 1.75-1.75 4.7-1.75-4.7-4.7-1.75 4.7-1.75z"/><path d="M18.4 14.5l.85 2.25 2.25.85-2.25.85-.85 2.25-.85-2.25-2.25-.85 2.25-.85z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.4"/><circle cx="12" cy="7.7" r="0.9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.6 12a7.4 7.4 0 1 0 2.3-5.4"/><path d="M4.2 4.6v4.2h4.2"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3.5 16.4L16.4 3.5l4.1 4.1L7.6 20.5z"/><path d="M7.6 12.3l2.1 2.1M10.6 9.3l1.4 1.4M13.6 6.3l2.1 2.1"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.8" width="14" height="9.2" rx="2.2"/><path d="M8.2 10.8V8a3.8 3.8 0 0 1 7.6 0v2.8"/><circle cx="12" cy="15.3" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10.8" width="14" height="9.2" rx="2.2"/><path d="M8.2 10.8V8a3.8 3.8 0 0 1 7.3-1.3"/><circle cx="12" cy="15.3" r="1.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M20 20l-4.4-4.4M10.8 8.2v5.2M8.2 10.8h5.2"/></symbol>
+    <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M20 20l-4.4-4.4M8.2 10.8h5.2"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9.2V5.6A1.6 1.6 0 0 1 5.6 4h3.6M14.8 4h3.6A1.6 1.6 0 0 1 20 5.6v3.6M20 14.8v3.6a1.6 1.6 0 0 1-1.6 1.6h-3.6M9.2 20H5.6A1.6 1.6 0 0 1 4 18.4v-3.6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.2" width="18" height="15.6" rx="2.6"/><circle cx="8.4" cy="9.4" r="1.6"/><path d="M4 17l5-4.8 3.6 3.4L15.8 12l4.2 4.4"/></symbol>
+    <symbol id="i-vector" viewBox="0 0 24 24"><path d="M5.6 17.2C7.2 8.4 10.6 16.4 12.6 9.4s3.6 1.6 5.8-2.6"/><rect x="2.6" y="15" width="5" height="5" rx="1.3"/><circle cx="19.2" cy="6.4" r="2.5"/></symbol>
+    <symbol id="i-overlay" viewBox="0 0 24 24"><path d="M12 3.6l8.6 4.6-8.6 4.6-8.6-4.6z"/><path d="M3.8 12.2L12 16.6l8.2-4.4M3.8 16.1L12 20.5l8.2-4.4"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.2l9 15.4H3z"/><path d="M12 9.4v4.4"/><circle cx="12" cy="16.6" r="0.9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-error" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.4v5.4"/><circle cx="12" cy="16.2" r="0.9" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.2l2.8 2.8 5.2-5.6"/></symbol>
+    <symbol id="i-check-simple" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 6.8"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.4 6.4l11.2 11.2M17.6 6.4L6.4 17.6"/></symbol>
+    <symbol id="i-cloud-up" viewBox="0 0 24 24"><path d="M7.2 18.2a4.4 4.4 0 0 1-.9-8.7 6 6 0 0 1 11.6 1.1 4 4 0 0 1 .3 7.9"/><path d="M12 20.2v-7.6m0 0l-3 3m3-3l3 3"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M4 18.4c4.2-9.8 8.2-9.8 11.4-2.2S19.6 12 20.4 6.4"/><circle cx="4" cy="18.4" r="1.5" fill="currentColor" stroke="none"/><circle cx="20.4" cy="6.4" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><path d="M6 17.4L12 6l6 11.4z"/><rect x="3.9" y="15.3" width="4.2" height="4.2" rx="1" fill="currentColor" stroke="none"/><rect x="9.9" y="3.9" width="4.2" height="4.2" rx="1" fill="currentColor" stroke="none"/><rect x="15.9" y="15.3" width="4.2" height="4.2" rx="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-arc" viewBox="0 0 24 24"><path d="M4.6 16.2a8 8 0 0 1 14.8 0"/><circle cx="4.6" cy="16.2" r="1.5" fill="currentColor" stroke="none"/><circle cx="19.4" cy="16.2" r="1.5" fill="currentColor" stroke="none"/><path d="M12 16.2V20" stroke-dasharray="1.5 2.6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3.8h7.4l4.6 4.6v11.8H6z"/><path d="M13.4 3.8V8.4H18"/><circle cx="9.4" cy="13" r="1.1" fill="currentColor" stroke="none"/><path d="M8.6 17.2l2.6-2.4 1.9 1.7 2.3-2.2"/></symbol>
+    <symbol id="i-p-line" viewBox="0 0 24 24"><path d="M4 17c2.6-9.6 5.4-9.6 8 0s5.4 9.6 8-3.8"/><rect x="2" y="15" width="4" height="4" rx="1.1" fill="currentColor" stroke="none"/><circle cx="20" cy="13.2" r="2.1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-p-outline" viewBox="0 0 24 24"><path d="M5.6 8.4c1.4-3.6 6.6-5.2 10-3 3 1.9 3.6 6 1.8 9.2-1.9 3.4-6.6 5.8-9.8 3.4-2.7-2-3.5-6.2-2-9.6z"/><circle cx="11" cy="10.6" r="2.4"/></symbol>
+    <symbol id="i-p-color" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-p-fine" viewBox="0 0 24 24"><path d="M11 3.8l1.7 4.6 4.6 1.7-4.6 1.7L11 16.4l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.2 14.6l.85 2.25 2.25.85-2.25.85-.85 2.25-.85-2.25-2.25-.85 2.25-.85z"/></symbol>
+    <symbol id="i-mode-line" viewBox="0 0 24 24"><path d="M5.4 16.8C7 8.6 10.2 16 12.2 9.4s3.4 1.4 6.4-2.2"/><circle cx="5.4" cy="16.8" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.6" cy="7.2" r="1.7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-mode-outline" viewBox="0 0 24 24"><path d="M6 7.4C8 4.6 12.8 4 16.2 6c2.8 1.7 3.2 5.4 1.4 8.2-1.9 3-6 4.8-9 3.4-3.2-1.5-4.2-6.8-2.6-10.2z"/><circle cx="11.4" cy="10.6" r="2.2"/></symbol>
+    <symbol id="i-mode-color" viewBox="0 0 24 24"><path d="M12 3.6a8.4 8.4 0 1 0 0 16.8c1.4 0 2-.9 2-1.9s-.9-1.8-.9-2.7c0-.9.7-1.4 1.7-1.4h1.8a4 4 0 0 0 3.8-4c0-3.7-3.7-6.8-8.4-6.8z"/><circle cx="8" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.8" r="1" fill="currentColor" stroke="none"/><circle cx="15.6" cy="8.8" r="1" fill="currentColor" stroke="none"/></symbol>
+  </svg>
+
+  <div class="app" id="app">
+    <header class="toolbar" role="banner">
+      <div class="brand" aria-label="切图工坊 DXF Converter">
+        <svg class="brand-mark" viewBox="0 0 40 40" role="img" aria-label="切图工坊标志">
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6a63f7"/>
+              <stop offset="1" stop-color="#4038c6"/>
+            </linearGradient>
+            <linearGradient id="brandSheen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".26"/>
+              <stop offset=".55" stop-color="#ffffff" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="40" height="40" rx="11" fill="url(#brandGrad)"/>
+          <rect width="40" height="40" rx="11" fill="url(#brandSheen)"/>
+          <rect x="6.5" y="23.2" width="5.8" height="5.8" rx="1.6" fill="#fff"/>
+          <circle cx="30.2" cy="12.8" r="3" fill="#fff"/>
+          <path d="M9.4 26.1 C11.6 16.8 15.4 11.8 19.6 17.4 C22.8 21.6 24.2 28.4 30.2 12.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M31.4 25.5l1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1z" fill="#fff" opacity=".92"/>
+        </svg>
+        <div class="brand-copy">
+          <span class="brand-title">切图工坊</span>
+          <span class="brand-sub">DXF CONVERTER</span>
+        </div>
+      </div>
+
+      <span class="toolbar-divider" aria-hidden="true"></span>
+
+      <div class="file-chip" id="fileChip" title="当前图片">
+        <i class="chip-dot is-idle" id="chipDot" aria-hidden="true"></i>
+        <svg class="ic chip-ic" aria-hidden="true"><use href="#i-file"/></svg>
+        <span class="chip-name" id="fileName">未打开图片</span>
+        <span class="chip-meta" id="fileMeta">PNG · JPG · BMP · WebP · TIFF · GIF</span>
+        <span class="chip-badge" id="sampleBadge" hidden>示例</span>
+      </div>
+
+      <div class="toolbar-spacer"></div>
+
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-ghost toolbar-sample" id="btnSample" title="载入法兰盘示例并提取中心线">
+          <svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span>试用示例</span>
+        </button>
+        <button type="button" class="btn btn-outline" id="btnImport" title="打开图片（也可拖放或 Ctrl+V 粘贴）">
+          <svg class="ic" aria-hidden="true"><use href="#i-import"/></svg><span>导入图片</span>
+        </button>
+        <button type="button" class="btn btn-primary export-btn" id="btnExport" disabled title="转换完成后导出 DXF">
+          <span class="export-ic" id="exportIcon" aria-hidden="true"><svg class="ic"><use href="#i-export"/></svg></span>
+          <span class="export-spinner" id="exportSpinner" hidden aria-hidden="true"></span>
+          <span id="exportLabel">导出 DXF</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="canvas-col" id="canvasCol" aria-label="画布">
+        <div class="stage" id="stage">
+          <canvas id="board" aria-label="矢量画布：滚轮缩放、拖动平移、双击适配画布"></canvas>
+
+          <div class="stage-progress" id="stageProgress" aria-hidden="true"><i></i></div>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-inner">
+              <div class="empty-art" aria-hidden="true">
+                <svg viewBox="0 0 176 144" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="emptyBg" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#eef1ff"/>
+                      <stop offset="1" stop-color="#e3effb"/>
+                    </linearGradient>
+                    <linearGradient id="emptyPen" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#6f68f8"/>
+                      <stop offset="1" stop-color="#4338ca"/>
+                    </linearGradient>
+                    <filter id="emptyShadow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#3b4a7a" flood-opacity=".14"/>
+                    </filter>
+                  </defs>
+                  <circle cx="88" cy="72" r="62" fill="url(#emptyBg)"/>
+                  <circle cx="88" cy="72" r="70" fill="none" stroke="#dfe5f5" stroke-width="1" stroke-dasharray="2 7" stroke-linecap="round"/>
+                  <g transform="rotate(-6 88 72)">
+                    <rect x="46" y="27" width="82" height="90" rx="11" fill="#fff" filter="url(#emptyShadow)"/>
+                    <rect x="46.75" y="27.75" width="80.5" height="88.5" rx="10.25" fill="none" stroke="#dfe6f2" stroke-width="1.5"/>
+                    <path d="M62 97V68a25 25 0 0 1 50 0v29z" fill="#f3f4ff" stroke="#4f46e5" stroke-width="2.6" stroke-linejoin="round"/>
+                    <circle cx="87" cy="66" r="12.5" fill="#fff" stroke="#4f46e5" stroke-width="2.6"/>
+                    <circle cx="69" cy="87" r="4" fill="#fff" stroke="#727cf2" stroke-width="2"/>
+                    <circle cx="105" cy="87" r="4" fill="#fff" stroke="#727cf2" stroke-width="2"/>
+                    <path d="M76.5 73.5a12 12 0 0 0 21 0" fill="none" stroke="#a5b1fb" stroke-width="2" stroke-linecap="round" stroke-dasharray="1.5 4.6"/>
+                    <path d="M105 104h11M110.5 100v8" stroke="#c5cff2" stroke-width="1.8" stroke-linecap="round"/>
+                  </g>
+                  <g transform="translate(127 94) rotate(36)">
+                    <path d="M0 0c4-2 12-2 16 0v10c-4 2-12 2-16 0z" fill="#4f46e5" opacity=".14"/>
+                    <path d="M4 1l8-30 8 30-4 22h-8z" fill="url(#emptyPen)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>
+                    <path d="M8 1h8M12 -7v7" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>
+                  </g>
+                  <rect x="26" y="103" width="11" height="11" rx="2.6" fill="#fff" stroke="#4f46e5" stroke-width="2"/>
+                  <rect x="137" y="30" width="11" height="11" rx="2.6" fill="#4f46e5" stroke="#fff" stroke-width="2.4"/>
+                  <path d="M32 103C40 126 112 24 142 35" fill="none" stroke="#8a93f6" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round" opacity=".8"/>
+                  <circle cx="146" cy="112" r="4" fill="#f59e0b" opacity=".85"/>
+                  <circle cx="33" cy="42" r="3" fill="#60a5fa" opacity=".8"/>
+                </svg>
+              </div>
+              <h2 class="empty-title">将图片转换为 DXF 切割图</h2>
+              <p class="empty-sub">提取笔画中心线或色块轮廓，预览切割路径并设置成品尺寸。</p>
+              <div class="empty-drop" id="emptyOpen" role="button" tabindex="0" aria-label="打开图片，或把图片拖到这里">
+                <span class="empty-drop-icon" aria-hidden="true"><svg class="ic"><use href="#i-cloud-up"/></svg></span>
+                <span class="empty-drop-copy">
+                  <strong>拖入图片，或点击打开</strong>
+                  <small>也可直接 <kbd>Ctrl</kbd><span>+</span><kbd>V</kbd> 粘贴截图 · 单张不超过 45 MB</small>
+                </span>
+                <span class="empty-formats" aria-label="支持 PNG、JPG、BMP、WebP、TIFF、GIF">
+                  <i>PNG</i><i>JPG</i><i>BMP</i><i>WebP</i><i>TIFF</i><i>GIF</i>
+                </span>
+              </div>
+              <div class="empty-actions">
+                <button type="button" class="btn btn-soft btn-lg" id="btnEmptySample">
+                  <svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><span>试用示例零件</span>
+                </button>
+              </div>
+              <p class="empty-tip"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>图片仅在本机处理，可离线使用。</p>
+            </div>
+          </div>
+
+          <div class="load-card" id="loadCard" hidden role="status" aria-live="polite">
+            <span class="load-spinner" aria-hidden="true"></span>
+            <div class="load-copy">
+              <strong id="loadTitle">正在提取矢量路径…</strong>
+              <span id="loadSub">正在分析图像</span>
+            </div>
+            <span class="load-elapsed" id="loadElapsed">0.0 s</span>
+          </div>
+
+          <div class="error-card" id="errorCard" hidden role="alert">
+            <span class="error-art" aria-hidden="true"><svg class="ic"><use href="#i-error"/></svg></span>
+            <strong class="error-title">转换没有完成</strong>
+            <p id="errorCardMsg">请稍后重试。</p>
+            <div class="error-actions">
+              <button type="button" class="btn btn-primary" id="btnRetry">
+                <svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>重试转换</span>
+              </button>
+              <button type="button" class="btn btn-outline" id="btnErrorImport">
+                <svg class="ic" aria-hidden="true"><use href="#i-import"/></svg><span>换一张图片</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="banner banner-warn" id="warnBanner" hidden role="status">
+            <svg class="ic banner-ic" aria-hidden="true"><use href="#i-warn"/></svg>
+            <div class="banner-copy">
+              <strong id="warnTitle">转换完成，有几点提示</strong>
+              <ul id="warnList"></ul>
+            </div>
+            <button type="button" class="banner-close" id="btnDismissWarn" aria-label="忽略提示" title="忽略提示"><svg class="ic"><use href="#i-close"/></svg></button>
+          </div>
+
+          <div class="banner banner-error" id="errorBanner" hidden role="alert">
+            <svg class="ic banner-ic" aria-hidden="true"><use href="#i-error"/></svg>
+            <div class="banner-copy">
+              <strong>更新转换失败，画布仍显示上一次结果</strong>
+              <span id="errorBannerMsg"></span>
+            </div>
+            <button type="button" class="banner-btn" id="btnRetryBanner">重试</button>
+          </div>
+
+          <div class="view-switch" id="viewSwitch" role="radiogroup" aria-label="画布视图" hidden>
+            <button type="button" role="radio" data-view="source" aria-checked="false" title="查看原图 (1)"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span>原图</span></button>
+            <button type="button" role="radio" data-view="vector" aria-checked="true" title="只显示矢量路径 (2)"><svg class="ic" aria-hidden="true"><use href="#i-vector"/></svg><span>矢量</span></button>
+            <button type="button" role="radio" data-view="overlay" aria-checked="false" title="原图与矢量叠加 (3)"><svg class="ic" aria-hidden="true"><use href="#i-overlay"/></svg><span>叠加</span></button>
+          </div>
+
+          <div class="zoom-ctrl" id="zoomCtrl" hidden role="group" aria-label="画布缩放">
+            <button type="button" data-zoom="out" aria-label="缩小" title="缩小"><svg class="ic" aria-hidden="true"><use href="#i-zoom-out"/></svg></button>
+            <span class="zoom-label" id="zoomLabel" title="相对「适配画布」的缩放比例">100%</span>
+            <button type="button" data-zoom="in" aria-label="放大" title="放大"><svg class="ic" aria-hidden="true"><use href="#i-zoom-in"/></svg></button>
+            <i class="zoom-sep" aria-hidden="true"></i>
+            <button type="button" class="zoom-fit" data-zoom="fit" aria-label="适配画布" title="适配画布（双击画布或按 0）"><svg class="ic" aria-hidden="true"><use href="#i-fit"/></svg><span>适配</span></button>
+          </div>
+
+          <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+        </div>
+
+        <footer class="statusbar" aria-label="转换统计与坐标">
+          <div class="stats" id="stats">
+            <span class="stat stat-status"><i class="stat-dot is-idle" id="statDot" aria-hidden="true"></i><span id="statStatusText">等待导入图片</span></span>
+            <span class="stat stat-item" id="statClosed" hidden><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>闭合 <b id="valClosed">0</b></span>
+            <button type="button" class="stat stat-item" id="statOpen" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg>开放 <b id="valOpen">0</b></button>
+            <span class="stat stat-item" id="statNodes" hidden><svg class="ic" aria-hidden="true"><use href="#i-nodes"/></svg>节点 <b id="valNodes">0</b></span>
+            <span class="stat stat-item" id="statArcs" hidden><svg class="ic" aria-hidden="true"><use href="#i-arc"/></svg>圆弧 <b id="valArcs">0</b></span>
+            <span class="stat stat-item stat-layers" id="statLayers" hidden></span>
+            <span class="stat stat-item stat-time" id="statTime" hidden>耗时 <b id="valTime">0.0 s</b></span>
+          </div>
+          <div class="status-right">
+            <span class="hint-text" id="hintText" hidden>滚轮缩放 · 拖动平移 · 双击适配</span>
+            <span class="cursor-readout" id="cursorReadout" hidden></span>
+          </div>
+        </footer>
+      </section>
+
+      <aside class="sidebar" aria-label="转换设置与成品尺寸">
+        <div class="sidebar-scroll" id="sidebarScroll">
+          <div class="panel-head">
+            <h1 class="panel-title">转换设置</h1>
+            <button type="button" class="text-btn" id="btnResetAll" title="全部参数恢复默认值（不影响成品尺寸）">
+              <svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg><span>重置参数</span>
+            </button>
+          </div>
+
+          <section class="group group-presets" aria-label="快速预设">
+            <div class="preset-grid" id="presetGrid" role="group" aria-label="转换预设">
+              <button type="button" class="preset-btn" data-preset="line" title="适合钢笔线稿、工程图：去噪后细化为单线中心线">
+                <svg class="ic" aria-hidden="true"><use href="#i-p-line"/></svg><span>线稿中心线</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="outline" title="适合黑白剪影、填色图：沿色块外沿提取闭合轮廓">
+                <svg class="ic" aria-hidden="true"><use href="#i-p-outline"/></svg><span>轮廓</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="color" title="适合彩色手绘、色块图：按相近颜色分区并提取边界">
+                <svg class="ic" aria-hidden="true"><use href="#i-p-color"/></svg><span>彩色手绘</span>
+              </button>
+              <button type="button" class="preset-btn" data-preset="fine" title="保留细小特征和断线，适合低分辨率截图与细节稿">
+                <svg class="ic" aria-hidden="true"><use href="#i-p-fine"/></svg><span>精细线稿</span>
+              </button>
+            </div>
+            <p class="preset-desc" id="presetDesc">适合钢笔线稿与工程图：去噪后细化为单线中心线。</p>
+          </section>
+
+          <section class="group group-mode" aria-labelledby="gModeTitle">
+            <div class="group-head">
+              <h2 class="group-title" id="gModeTitle">提取模式</h2>
+              <div class="group-tools">
+                <button type="button" class="p-info" data-help="help-mode" aria-expanded="false" aria-controls="help-mode" aria-label="提取模式说明" title="查看说明"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></button>
+                <button type="button" class="p-reset" data-reset-param="mode" aria-label="重置提取模式" title="重置为默认值：中心线" disabled><svg class="ic" aria-hidden="true"><use href="#i-reset"/></svg></button>
+              </div>
+            </div>
+            <div class="segmented" id="modeGroup" role="radiogroup" aria-labelledby="gModeTitle">
+              <button type="button" role="radio" data-mode="centerline" aria-checked="true" title="中心线：把粗笔画细化为单线骨架"><svg class="ic" aria-hidden="true"><use href="#i-mode-line"/></svg><span>中心线</span></button>
+              <button type="button" role="radio" data-mode="outline" aria-checked="false" title="闭合轮廓：沿黑白墨迹外沿提取"><svg class="ic" aria-hidden="true"><use href="#i-mode-outline"/></svg><span>闭合轮廓</span></button>
+              <button type="button" role="radio" data-mode="color" aria-checked="false" title="彩色色块：按颜色分区并提取每块边界"><svg class="ic" aria-hidden="true"><use href="#i-mode-color"/></svg><span>彩色色块</span></button>
+            </div>
+            <p class="p-help p-help-mode" id="help-mode" hidden>中心线会把粗笔画细化为单线骨架，适合切割走线或雕刻；闭合轮廓沿墨迹外沿提取闭合路径，适合黑白剪影；彩色色块按颜色把画面分成多个区域，并提取每块色区的边界。</p>
+          </section>
+
+          <section class="group" aria-labelledby="gPrepTitle">
+            <div class="group-head">
+              <h2 class="group-title" id="gPrepTitle">预处理</h2>
+              <span class="group-note">像素按图像采样尺寸计</span>
+            </div>
+            <div class="prows" id="paramsPrep"></div>
+          </section>
+
+          <section class="group" aria-labelledby="gFitTitle">
+            <div class="group-head">
+              <h2 class="group-title" id="gFitTitle">轮廓拟合</h2>
+              <span class="group-note">容差越小，细节越多</span>
+            </div>
+            <div class="prows" id="paramsFit"></div>
+          </section>
+        </div>
+
+        <footer class="sidebar-foot" id="dimsFooter" aria-label="成品尺寸">
+          <div class="dims-head">
+            <div class="dims-title"><svg class="ic" aria-hidden="true"><use href="#i-ruler"/></svg><span>成品尺寸</span></div>
+            <div class="dims-actions">
+              <button type="button" class="mini-link" id="btnResetDims" title="恢复默认尺寸：长边 100 mm、锁定比例" disabled>重置</button>
+              <button type="button" class="lock-toggle" id="btnLock" aria-pressed="true" disabled title="点击切换：锁定比例 / 自由拉伸">
+                <svg class="ic lock-on" aria-hidden="true"><use href="#i-lock"/></svg>
+                <svg class="ic lock-off" aria-hidden="true"><use href="#i-unlock"/></svg>
+                <span id="lockLabel">已锁定比例</span>
+              </button>
+            </div>
+          </div>
+          <div class="dims-grid">
+            <div class="dim-field" id="dimWField">
+              <label class="dim-label" for="dimW">宽度 W</label>
+              <div class="dim-box">
+                <input id="dimW" type="number" inputmode="decimal" step="0.1" min="0.01" max="100000" placeholder="—" autocomplete="off" disabled aria-describedby="dimsHint" aria-label="成品宽度，单位毫米">
+                <span class="dim-suffix">mm</span>
+              </div>
+            </div>
+            <span class="dim-x" aria-hidden="true">×</span>
+            <div class="dim-field" id="dimHField">
+              <label class="dim-label" for="dimH">高度 H</label>
+              <div class="dim-box">
+                <input id="dimH" type="number" inputmode="decimal" step="0.1" min="0.01" max="100000" placeholder="—" autocomplete="off" disabled aria-describedby="dimsHint" aria-label="成品高度，单位毫米">
+                <span class="dim-suffix">mm</span>
+              </div>
+            </div>
+          </div>
+          <div class="dims-hint" id="dimsHint">转换完成后即可按边框输入毫米尺寸。</div>
+        </footer>
+      </aside>
+    </main>
+  </div>
+
+  <div class="drop-overlay" id="dropOverlay" hidden aria-hidden="true">
+    <div class="drop-box">
+      <span class="drop-ic"><svg class="ic"><use href="#i-cloud-up"/></svg></span>
+      <strong>松开鼠标，导入图片</strong>
+      <small>支持 PNG、JPG、BMP、WebP、TIFF、GIF · 单张不超过 45 MB</small>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" class="visually-hidden" tabindex="-1" aria-hidden="true" accept=".png,.jpg,.jpeg,.bmp,.webp,.tif,.tiff,.gif,image/png,image/jpeg,image/bmp,image/webp,image/tiff,image/gif">
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
